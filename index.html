@@ -1,31 +1,44 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MARLNet — Motion-Aware RL for Bounding Box Refinement</title>
+  <title>MARLNet — Motion-Aware Reinforcement Learning for Object Localization</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
 
   <style>
     /* ── Design tokens ─────────────────────────────────────── */
     :root {
-      --ink:       #0f0f0f;
-      --paper:     #f8f6f1;
-      --cream:     #efe9dc;
-      --accent:    #c0392b;       /* deep red — precise, confident */
-      --accent2:   #2c3e50;       /* dark slate */
-      --rule:      rgba(15,15,15,0.12);
-      --mono:      'JetBrains Mono', monospace;
-      --serif:     'DM Serif Display', serif;
-      --sans:      'DM Sans', sans-serif;
-      --max:       960px;
-      --col-gap:   2rem;
+      --ink: #0f0f0f;
+      --paper: #f8f6f1;
+      --cream: #efe9dc;
+      --accent: #c0392b;
+      /* deep red — precise, confident */
+      --accent2: #2c3e50;
+      /* dark slate */
+      --rule: rgba(15, 15, 15, 0.12);
+      --mono: 'JetBrains Mono', monospace;
+      --serif: 'DM Serif Display', serif;
+      --sans: 'DM Sans', sans-serif;
+      --max: 960px;
+      --col-gap: 2rem;
     }
 
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-    html { scroll-behavior: smooth; }
+    html {
+      scroll-behavior: smooth;
+    }
 
     body {
       background: var(--paper);
@@ -39,7 +52,8 @@
     /* ── Noise texture overlay ─────────────────────────────── */
     body::before {
       content: '';
-      position: fixed; inset: 0;
+      position: fixed;
+      inset: 0;
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
       pointer-events: none;
       z-index: 0;
@@ -47,8 +61,9 @@
 
     /* ── Sticky nav ────────────────────────────────────────── */
     nav {
-      position: sticky; top: 0;
-      background: rgba(248,246,241,0.92);
+      position: sticky;
+      top: 0;
+      background: rgba(248, 246, 241, 0.92);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--rule);
       z-index: 100;
@@ -66,7 +81,10 @@
       color: var(--accent);
     }
 
-    .nav-links { display: flex; gap: 1.8rem; }
+    .nav-links {
+      display: flex;
+      gap: 1.8rem;
+    }
 
     .nav-links a {
       font-size: 0.82rem;
@@ -78,7 +96,9 @@
       transition: opacity 0.2s;
     }
 
-    .nav-links a:hover { opacity: 1; }
+    .nav-links a:hover {
+      opacity: 1;
+    }
 
     /* ── Hero ──────────────────────────────────────────────── */
     header {
@@ -94,8 +114,8 @@
       font-size: 0.72rem;
       letter-spacing: 0.12em;
       color: var(--accent);
-      background: rgba(192,57,43,0.08);
-      border: 1px solid rgba(192,57,43,0.25);
+      background: rgba(192, 57, 43, 0.08);
+      border: 1px solid rgba(192, 57, 43, 0.25);
       padding: 0.25rem 0.75rem;
       border-radius: 2px;
       margin-bottom: 1.5rem;
@@ -111,11 +131,14 @@
       margin-bottom: 0.6rem;
     }
 
-    h1 em { font-style: italic; color: var(--accent); }
+    h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
 
     .subtitle {
       font-size: 1rem;
-      color: rgba(15,15,15,0.55);
+      color: rgba(15, 15, 15, 0.55);
       font-weight: 300;
       margin-bottom: 2.5rem;
       letter-spacing: 0.01em;
@@ -130,8 +153,15 @@
       font-size: 0.92rem;
     }
 
-    .author { font-weight: 500; }
-    .affil  { font-size: 0.78rem; color: rgba(15,15,15,0.5); font-weight: 300; }
+    .author {
+      font-weight: 500;
+    }
+
+    .affil {
+      font-size: 0.78rem;
+      color: rgba(15, 15, 15, 0.5);
+      font-weight: 300;
+    }
 
     /* ── Button row ────────────────────────────────────────── */
     .btn-row {
@@ -159,7 +189,10 @@
       cursor: pointer;
     }
 
-    .btn:hover { background: var(--ink); color: var(--paper); }
+    .btn:hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
 
     .btn.primary {
       background: var(--accent);
@@ -167,15 +200,21 @@
       color: #fff;
     }
 
-    .btn.primary:hover { background: #a93226; border-color: #a93226; }
+    .btn.primary:hover {
+      background: #a93226;
+      border-color: #a93226;
+    }
 
     .btn.muted {
       border-color: var(--rule);
-      color: rgba(15,15,15,0.45);
+      color: rgba(15, 15, 15, 0.45);
       cursor: default;
     }
 
-    .btn.muted:hover { background: transparent; color: rgba(15,15,15,0.45); }
+    .btn.muted:hover {
+      background: transparent;
+      color: rgba(15, 15, 15, 0.45);
+    }
 
     .soon-badge {
       font-family: var(--mono);
@@ -188,7 +227,11 @@
     }
 
     /* ── Divider ───────────────────────────────────────────── */
-    .rule { border: none; border-top: 1px solid var(--rule); margin: 0; }
+    .rule {
+      border: none;
+      border-top: 1px solid var(--rule);
+      margin: 0;
+    }
 
     /* ── Sections ──────────────────────────────────────────── */
     section {
@@ -197,7 +240,9 @@
       padding: 4rem 2rem;
     }
 
-    section + section { padding-top: 0; }
+    section+section {
+      padding-top: 0;
+    }
 
     h2 {
       font-family: var(--serif);
@@ -216,7 +261,11 @@
       margin-bottom: 1rem;
     }
 
-    p { max-width: 720px; margin-bottom: 1rem; font-weight: 300; }
+    p {
+      max-width: 720px;
+      margin-bottom: 1rem;
+      font-weight: 300;
+    }
 
     /* ── Pipeline figure placeholder ──────────────────────── */
     .figure-box {
@@ -237,7 +286,7 @@
 
     .figure-cap {
       font-size: 0.82rem;
-      color: rgba(15,15,15,0.5);
+      color: rgba(15, 15, 15, 0.5);
       margin-top: 1rem;
       font-style: italic;
       line-height: 1.5;
@@ -263,7 +312,7 @@
       font-family: var(--mono);
       font-size: 2rem;
       font-weight: 500;
-      color: rgba(192,57,43,0.15);
+      color: rgba(192, 57, 43, 0.15);
       line-height: 1;
       margin-bottom: 0.5rem;
     }
@@ -278,12 +327,15 @@
     .contrib-card p {
       font-size: 0.82rem;
       line-height: 1.55;
-      color: rgba(15,15,15,0.65);
+      color: rgba(15, 15, 15, 0.65);
       margin: 0;
     }
 
     /* ── Results tables ────────────────────────────────────── */
-    .table-wrap { overflow-x: auto; margin: 1.5rem 0 2.5rem; }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1.5rem 0 2.5rem;
+    }
 
     table {
       width: 100%;
@@ -299,7 +351,7 @@
       font-weight: 600;
       letter-spacing: 0.07em;
       text-transform: uppercase;
-      color: rgba(15,15,15,0.5);
+      color: rgba(15, 15, 15, 0.5);
       border-bottom: 2px solid var(--ink);
       padding: 0.5rem 0.9rem;
     }
@@ -316,14 +368,14 @@
       font-weight: 600;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: rgba(15,15,15,0.4);
+      color: rgba(15, 15, 15, 0.4);
       padding-top: 1.1rem;
       background: transparent;
       border-bottom: none;
     }
 
     tr.highlight {
-      background: rgba(192,57,43,0.05);
+      background: rgba(192, 57, 43, 0.05);
     }
 
     tr.highlight td:first-child {
@@ -331,7 +383,10 @@
       padding-left: calc(0.9rem - 3px);
     }
 
-    .best { font-weight: 600; color: var(--accent); }
+    .best {
+      font-weight: 600;
+      color: var(--accent);
+    }
 
     .delta-pos {
       font-weight: 600;
@@ -370,7 +425,7 @@
     .stat-label {
       font-size: 0.75rem;
       font-weight: 500;
-      color: rgba(15,15,15,0.5);
+      color: rgba(15, 15, 15, 0.5);
       letter-spacing: 0.05em;
     }
 
@@ -397,7 +452,7 @@
 
     .code-block-text p {
       font-size: 0.82rem;
-      color: rgba(236,240,241,0.65);
+      color: rgba(236, 240, 241, 0.65);
       margin: 0;
       max-width: 400px;
     }
@@ -408,8 +463,8 @@
       gap: 0.5rem;
       font-family: var(--mono);
       font-size: 0.8rem;
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       padding: 0.5rem 1.1rem;
       border-radius: 3px;
       color: #ecf0f1;
@@ -417,15 +472,25 @@
     }
 
     .pulse {
-      width: 8px; height: 8px;
+      width: 8px;
+      height: 8px;
       background: #2ecc71;
       border-radius: 50%;
       animation: pulse 2s infinite;
     }
 
     @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50%       { opacity: 0.4; transform: scale(0.85); }
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.4;
+        transform: scale(0.85);
+      }
     }
 
     /* ── Citation ──────────────────────────────────────────── */
@@ -437,7 +502,7 @@
       font-family: var(--mono);
       font-size: 0.75rem;
       line-height: 1.7;
-      color: rgba(15,15,15,0.7);
+      color: rgba(15, 15, 15, 0.7);
       white-space: pre-wrap;
       word-break: break-all;
       margin-top: 1rem;
@@ -449,339 +514,421 @@
       text-align: center;
       padding: 2rem;
       font-size: 0.78rem;
-      color: rgba(15,15,15,0.38);
+      color: rgba(15, 15, 15, 0.38);
     }
 
     /* ── Fade-in on load ───────────────────────────────────── */
-    .fade { opacity: 0; transform: translateY(18px); animation: fadeUp 0.6s forwards; }
-    .fade:nth-child(2) { animation-delay: 0.08s; }
-    .fade:nth-child(3) { animation-delay: 0.16s; }
-    .fade:nth-child(4) { animation-delay: 0.24s; }
-    .fade:nth-child(5) { animation-delay: 0.32s; }
+    .fade {
+      opacity: 0;
+      transform: translateY(18px);
+      animation: fadeUp 0.6s forwards;
+    }
+
+    .fade:nth-child(2) {
+      animation-delay: 0.08s;
+    }
+
+    .fade:nth-child(3) {
+      animation-delay: 0.16s;
+    }
+
+    .fade:nth-child(4) {
+      animation-delay: 0.24s;
+    }
+
+    .fade:nth-child(5) {
+      animation-delay: 0.32s;
+    }
 
     @keyframes fadeUp {
-      to { opacity: 1; transform: none; }
+      to {
+        opacity: 1;
+        transform: none;
+      }
     }
 
     /* ── Responsive ────────────────────────────────────────── */
     @media (max-width: 640px) {
-      nav { padding: 0.6rem 1rem; }
-      .nav-links { gap: 1rem; }
-      header, section { padding-left: 1rem; padding-right: 1rem; }
-      h1 { font-size: 1.9rem; }
-      .contrib-grid { grid-template-columns: 1fr; }
+      nav {
+        padding: 0.6rem 1rem;
+      }
+
+      .nav-links {
+        gap: 1rem;
+      }
+
+      header,
+      section {
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+
+      h1 {
+        font-size: 1.9rem;
+      }
+
+      .contrib-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
+
 <body>
 
-<!-- ── Navigation ──────────────────────────────────────────── -->
-<nav>
-  <span class="nav-brand">MARLNet</span>
-  <div class="nav-links">
-    <a href="#overview">Overview</a>
-    <a href="#results">Results</a>
-    <a href="#code">Code</a>
-    <a href="#cite">Cite</a>
-  </div>
-</nav>
-
-<!-- ── Hero ────────────────────────────────────────────────── -->
-<header>
-  <div class="fade"><span class="tag">Under Review &nbsp;·&nbsp; 2025</span></div>
-  <h1 class="fade">
-    <em>MARLNet</em> — Motion-Aware Reinforcement Learning for Bounding Box Refinement
-  </h1>
-  <p class="subtitle fade">
-    Pascal VOC 2012 &nbsp;·&nbsp; VisDrone 2019 &nbsp;·&nbsp; PPO &nbsp;·&nbsp; EfficientNet-B0
-  </p>
-
-  <div class="authors fade">
-    <!-- Replace with actual author names and affiliations -->
-    <span><span class="author">Author One</span> <span class="affil">¹</span></span>
-    <span><span class="author">Author Two</span> <span class="affil">¹</span></span>
-    <br style="width:100%"/>
-    <span class="affil">¹ Your University / Institution</span>
-  </div>
-
-  <div class="btn-row fade">
-    <a class="btn muted" href="#">
-      📄 Paper <span class="soon-badge">COMING SOON</span>
-    </a>
-    <a class="btn muted" href="#">
-      arXiv <span class="soon-badge">COMING SOON</span>
-    </a>
-    <a class="btn" href="#code">
-      ⌨ Code
-    </a>
-  </div>
-</header>
-
-<hr class="rule" />
-
-<!-- ── Overview ────────────────────────────────────────────── -->
-<section id="overview">
-  <h3>Overview</h3>
-  <h2>Post-detection refinement guided by motion priors</h2>
-
-  <p>
-    Modern object detectors produce accurate class predictions but imprecise bounding boxes —
-    even small coordinate errors cause disproportionate drops in overlap-based metrics,
-    especially for small or densely packed objects.
-    <strong>MARLNet</strong> addresses this through a lightweight iterative refinement agent
-    trained with Proximal Policy Optimisation (PPO) that learns to adjust detector proposals
-    toward the ground truth through a series of coordinate updates.
-  </p>
-  <p>
-    A constant-velocity motion prior is incorporated into the 268-dimensional observation state,
-    and an action smoothness penalty regularises the reward function.
-    This combination produces stable training across all regularisation strengths tested on
-    Pascal VOC 2012 and VisDrone 2019, achieving consistent gains in detection success rate
-    at IoU&nbsp;≥&nbsp;0.5 over the base detector while averaging only 1.0–1.2
-    refinement steps at inference.
-  </p>
-
-  <!-- Key stats -->
-  <div class="stats-row">
-    <div class="stat">
-      <span class="stat-val">+0.011</span>
-      <span class="stat-label">SR@0.5 gain on VOC</span>
+  <!-- ── Navigation ──────────────────────────────────────────── -->
+  <nav>
+    <span class="nav-brand">MARLNet</span>
+    <div class="nav-links">
+      <a href="#overview">Overview</a>
+      <a href="#results">Results</a>
+      <a href="#code">Code</a>
+      <a href="#cite">Cite</a>
     </div>
-    <div class="stat">
-      <span class="stat-val">+0.025</span>
-      <span class="stat-label">SR@0.5 gain on VisDrone</span>
-    </div>
-    <div class="stat">
-      <span class="stat-val">~12</span>
-      <span class="stat-label">FPS end-to-end (GPU)</span>
-    </div>
-    <div class="stat">
-      <span class="stat-val">&lt;1ms</span>
-      <span class="stat-label">RL policy cost per image</span>
-    </div>
-    <div class="stat">
-      <span class="stat-val">1.1×</span>
-      <span class="stat-label">Avg. refinement steps</span>
-    </div>
-  </div>
+  </nav>
 
-  <!-- Pipeline figure -->
-  <div class="figure-box">
-    <!--
+  <!-- ── Hero ────────────────────────────────────────────────── -->
+  <header>
+    <div class="fade"><span class="tag">Under Review &nbsp;·&nbsp; 2026</span></div>
+    <h1 class="fade">
+      <em>MARLNet</em> — Motion-Aware Reinforcement Learning for Object Localization
+    </h1>
+    <p class="subtitle fade">
+      Pascal VOC 2012 &nbsp;·&nbsp; VisDrone 2019 &nbsp;·&nbsp; PPO &nbsp;·&nbsp; EfficientNet-B0
+    </p>
+
+    <div class="authors fade">
+      <!-- Replace with actual author names and affiliations -->
+      <span><span class="author">Prithvi Raj Singh</span> <span class="affil">¹</span></span>
+      <span><span class="author">Satyendra Raj Singh</span> <span class="affil">²</span></span>
+      <br style="width:100%" />
+      <span class="affil">¹ McNeese State University, Lake Charles, LA, USA</span>
+      <span class="affil">² Louisiana Tech University, Ruston, LA, USA</span>
+    </div>
+
+    <div class="btn-row fade">
+      <a class="btn muted" href="#">
+        📄 Paper <span class="soon-badge">COMING SOON</span>
+      </a>
+      <a class="btn muted" href="#">
+        arXiv <span class="soon-badge">COMING SOON</span>
+      </a>
+      <a class="btn" href="#code">
+        ⌨ Code will be available by end of June 2026
+      </a>
+    </div>
+  </header>
+
+  <hr class="rule" />
+
+  <!-- ── Overview ────────────────────────────────────────────── -->
+  <section id="overview">
+    <h3>Overview</h3>
+    <h2>Post-detection refinement guided by motion priors</h2>
+
+    <p>
+      Modern object detectors produce accurate class predictions but imprecise bounding boxes —
+      even small coordinate errors cause disproportionate drops in overlap-based metrics,
+      especially for small or densely packed objects.
+      <strong>MARLNet</strong> addresses this through a lightweight iterative refinement agent
+      trained with Proximal Policy Optimisation (PPO) that learns to adjust detector proposals
+      toward the ground truth through a series of coordinate updates.
+    </p>
+    <p>
+      A constant-velocity motion prior is incorporated into the 268-dimensional observation state,
+      and an action smoothness penalty regularises the reward function.
+      This combination produces stable training across all regularisation strengths tested on
+      Pascal VOC 2012 and VisDrone 2019, achieving consistent gains in detection success rate
+      at IoU&nbsp;≥&nbsp;0.5 over the base detector while averaging only 1.0–1.2
+      refinement steps at inference.
+    </p>
+
+    <!-- Key stats -->
+    <div class="stats-row">
+      <div class="stat">
+        <span class="stat-val">+0.011</span>
+        <span class="stat-label">SR@0.5 gain on VOC</span>
+      </div>
+      <div class="stat">
+        <span class="stat-val">+0.025</span>
+        <span class="stat-label">SR@0.5 gain on VisDrone</span>
+      </div>
+      <div class="stat">
+        <span class="stat-val">~12</span>
+        <span class="stat-label">FPS end-to-end (GPU)</span>
+      </div>
+      <div class="stat">
+        <span class="stat-val">&lt;1ms</span>
+        <span class="stat-label">RL policy cost per image</span>
+      </div>
+      <div class="stat">
+        <span class="stat-val">1.1×</span>
+        <span class="stat-label">Avg. refinement steps</span>
+      </div>
+    </div>
+
+    <!-- Pipeline figure -->
+    <div class="figure-box">
+      <!--
       Drop your pipeline figure here:
       <img src="figures/parlnet_pipeline.png" alt="MARLNet inference pipeline" />
     -->
-    <div style="height:220px; display:flex; align-items:center; justify-content:center; color:rgba(15,15,15,0.3); font-size:0.85rem; font-family:var(--mono);">
-      [ Pipeline figure — add parlnet_pipeline.png ]
+      <div
+        style="height:220px; display:flex; align-items:center; justify-content:center; color:rgba(15,15,15,0.3); font-size:0.85rem; font-family:var(--mono);">
+        [ Pipeline figure — add parlnet_pipeline.png ]
+      </div>
+      <p class="figure-cap">
+        MARLNet inference pipeline. A Faster R-CNN base detector provides initial proposals.
+        At each refinement step, the current box defines a crop processed by a frozen EfficientNet-B0
+        backbone (256-dim features). The 268-dim state — encoding the proposal, a constant-velocity
+        kinematic prediction, the previous action, and the crop feature — is passed to a shared
+        actor-critic MLP. The actor outputs a coordinate adjustment and a binary stopping signal.
+        If the trigger fires the refined box is returned; otherwise the loop repeats.
+        The smoothness penalty λ‖a<sub>t</sub> − a<sub>t−1</sub>‖ encourages directionally
+        consistent refinement trajectories. T<sub>max</sub> = 15; average steps at inference: 1.0–1.2.
+      </p>
     </div>
-    <p class="figure-cap">
-      MARLNet inference pipeline. A Faster R-CNN base detector provides initial proposals.
-      At each refinement step, the current box defines a crop processed by a frozen EfficientNet-B0
-      backbone (256-dim features). The 268-dim state — encoding the proposal, a constant-velocity
-      kinematic prediction, the previous action, and the crop feature — is passed to a shared
-      actor-critic MLP. The actor outputs a coordinate adjustment and a binary stopping signal.
-      If the trigger fires the refined box is returned; otherwise the loop repeats.
-      The smoothness penalty λ‖a<sub>t</sub> − a<sub>t−1</sub>‖ encourages directionally
-      consistent refinement trajectories. T<sub>max</sub> = 15; average steps at inference: 1.0–1.2.
+
+    <!-- Contributions -->
+    <h3 style="margin-top:2.5rem;">Contributions</h3>
+    <div class="contrib-grid">
+      <div class="contrib-card">
+        <div class="contrib-num">01</div>
+        <strong>MARLNet Framework</strong>
+        <p>PPO-based motion-aware RL agent with CV motion prior in state and action smoothness penalty in reward. Stable
+          training across all λ values on two datasets.</p>
+      </div>
+      <div class="contrib-card">
+        <div class="contrib-num">02</div>
+        <strong>SR@0.5 Improvements</strong>
+        <p>Consistent detection success rate gains over the base detector on both VOC (+0.011) and VisDrone (+0.025)
+          under precision-critical evaluation.</p>
+      </div>
+      <div class="contrib-card">
+        <div class="contrib-num">03</div>
+        <strong>Feature Information Ceiling</strong>
+        <p>Representational ceiling characterised: crop-feature agents sharing a backbone with their detector cannot
+          exceed it. Confirmed via global+local observation ablation.</p>
+      </div>
+      <div class="contrib-card">
+        <div class="contrib-num">04</div>
+        <strong>Reward Design Analysis</strong>
+        <p>Identifies reward interference causing training collapse when CV deviation penalty combines with absolute IoU
+          term. Smoothness penalty resolves it entirely.</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule" />
+
+  <!-- ── Results ──────────────────────────────────────────────── -->
+  <section id="results">
+    <h3>Results</h3>
+    <h2>Quantitative evaluation</h2>
+
+    <p>
+      All methods use the same Faster R-CNN initial detections.
+      The highlighted rows show MARLNet at the best-performing regularisation strength per dataset.
+      <strong>SR@0.5</strong> (success rate at IoU ≥ 0.5) is the primary metric where MARLNet
+      achieves consistent improvements.
     </p>
-  </div>
 
-  <!-- Contributions -->
-  <h3 style="margin-top:2.5rem;">Contributions</h3>
-  <div class="contrib-grid">
-    <div class="contrib-card">
-      <div class="contrib-num">01</div>
-      <strong>MARLNet Framework</strong>
-      <p>PPO-based motion-aware RL agent with CV motion prior in state and action smoothness penalty in reward. Stable training across all λ values on two datasets.</p>
+    <!-- VOC table -->
+    <p style="margin-top:2rem; font-weight:500; font-size:0.9rem;">Pascal VOC 2012 val — 5,823 images</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>mAP</th>
+            <th>AP@.5</th>
+            <th>AP@.75</th>
+            <th>AR</th>
+            <th>SR@.5</th>
+            <th>SR@.7</th>
+            <th>ΔIoU</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="section-head">
+            <td colspan="8">Baseline</td>
+          </tr>
+          <tr>
+            <td>Detector only</td>
+            <td>0.490</td>
+            <td>0.748</td>
+            <td>0.544</td>
+            <td>0.593</td>
+            <td>0.504</td>
+            <td>0.389</td>
+            <td>—</td>
+          </tr>
+          <tr class="section-head">
+            <td colspan="8">Refinement methods</td>
+          </tr>
+          <tr>
+            <td>Heuristic</td>
+            <td>0.414</td>
+            <td>0.661</td>
+            <td>0.442</td>
+            <td>0.557</td>
+            <td>0.506</td>
+            <td>0.359</td>
+            <td>−0.013</td>
+          </tr>
+          <tr>
+            <td>PPO (no motion prior)</td>
+            <td>0.452</td>
+            <td>0.745</td>
+            <td>0.498</td>
+            <td>0.555</td>
+            <td>0.501</td>
+            <td>0.377</td>
+            <td>−0.012</td>
+          </tr>
+          <tr class="highlight">
+            <td><strong>MARLNet λ=0.10</strong></td>
+            <td>0.437</td>
+            <td class="best">0.750</td>
+            <td>0.491</td>
+            <td>0.544</td>
+            <td class="best delta-pos">0.515 ↑</td>
+            <td class="best">0.383</td>
+            <td>−0.008</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-    <div class="contrib-card">
-      <div class="contrib-num">02</div>
-      <strong>SR@0.5 Improvements</strong>
-      <p>Consistent detection success rate gains over the base detector on both VOC (+0.011) and VisDrone (+0.025) under precision-critical evaluation.</p>
+
+    <!-- VisDrone table -->
+    <p style="font-weight:500; font-size:0.9rem; margin-top:1rem;">VisDrone 2019 val — 548 images</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>mAP</th>
+            <th>AP@.5</th>
+            <th>AP@.75</th>
+            <th>AR</th>
+            <th>SR@.5</th>
+            <th>SR@.7</th>
+            <th>ΔIoU</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="section-head">
+            <td colspan="8">Baseline</td>
+          </tr>
+          <tr>
+            <td>Detector only</td>
+            <td>0.189</td>
+            <td>0.337</td>
+            <td>0.187</td>
+            <td>0.280</td>
+            <td>0.669</td>
+            <td>0.439</td>
+            <td>—</td>
+          </tr>
+          <tr class="section-head">
+            <td colspan="8">Refinement methods</td>
+          </tr>
+          <tr>
+            <td>Heuristic</td>
+            <td>0.140</td>
+            <td>0.257</td>
+            <td>0.134</td>
+            <td>0.266</td>
+            <td>0.671</td>
+            <td>0.418</td>
+            <td>−0.007</td>
+          </tr>
+          <tr>
+            <td>PPO (no motion prior)</td>
+            <td>0.177</td>
+            <td class="best">0.339</td>
+            <td class="best">0.172</td>
+            <td class="best">0.267</td>
+            <td class="best delta-pos">0.694 ↑</td>
+            <td class="best">0.423</td>
+            <td>−0.020</td>
+          </tr>
+          <tr class="highlight">
+            <td><strong>MARLNet λ=0.05</strong></td>
+            <td>0.167</td>
+            <td>0.333</td>
+            <td>0.156</td>
+            <td>0.255</td>
+            <td>0.666</td>
+            <td>0.414</td>
+            <td>−0.015</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-    <div class="contrib-card">
-      <div class="contrib-num">03</div>
-      <strong>Feature Information Ceiling</strong>
-      <p>Representational ceiling characterised: crop-feature agents sharing a backbone with their detector cannot exceed it. Confirmed via global+local observation ablation.</p>
+
+    <p style="font-size:0.8rem; color:rgba(15,15,15,0.45); margin-top:0.5rem;">
+      ↑ denotes improvement over detector baseline. Bold indicates best value per column among refinement methods.
+      SR@.5 = detection success rate at IoU ≥ 0.5.
+    </p>
+  </section>
+
+  <hr class="rule" />
+
+  <!-- ── Code ─────────────────────────────────────────────────── -->
+  <section id="code">
+    <h3>Code</h3>
+    <h2>Open-source release</h2>
+
+    <p>
+      The full training and evaluation codebase will be released shortly.
+      It includes the complete MARLNet implementation, reward variant ablations,
+      per-category evaluation scripts, and pretrained checkpoints for both datasets.
+    </p>
+
+    <div class="code-block">
+      <div class="code-block-text">
+        <strong>github.com / [your-username] / MARLNet</strong>
+        <p>PPO training · EfficientNet-B0 feature extraction · VOC &amp; VisDrone evaluation · Pretrained checkpoints
+        </p>
+      </div>
+      <span class="coming-soon-pill">
+        <span class="pulse"></span>
+        Code available very soon
+      </span>
     </div>
-    <div class="contrib-card">
-      <div class="contrib-num">04</div>
-      <strong>Reward Design Analysis</strong>
-      <p>Identifies reward interference causing training collapse when CV deviation penalty combines with absolute IoU term. Smoothness penalty resolves it entirely.</p>
-    </div>
-  </div>
-</section>
 
-<hr class="rule" />
+    <p style="font-size:0.85rem; color:rgba(15,15,15,0.5);">
+      The repository will include setup instructions, training scripts, and
+      all evaluation utilities required to reproduce the results in the paper.
+      Star the repository to be notified on release.
+    </p>
+  </section>
 
-<!-- ── Results ──────────────────────────────────────────────── -->
-<section id="results">
-  <h3>Results</h3>
-  <h2>Quantitative evaluation</h2>
+  <hr class="rule" />
 
-  <p>
-    All methods use the same Faster R-CNN initial detections.
-    The highlighted rows show MARLNet at the best-performing regularisation strength per dataset.
-    <strong>SR@0.5</strong> (success rate at IoU ≥ 0.5) is the primary metric where MARLNet
-    achieves consistent improvements.
-  </p>
+  <!-- ── Citation ─────────────────────────────────────────────── -->
+  <section id="cite">
+    <h3>Citation</h3>
+    <h2>If you find this work useful</h2>
 
-  <!-- VOC table -->
-  <p style="margin-top:2rem; font-weight:500; font-size:0.9rem;">Pascal VOC 2012 val — 5,823 images</p>
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Method</th>
-          <th>mAP</th>
-          <th>AP@.5</th>
-          <th>AP@.75</th>
-          <th>AR</th>
-          <th>SR@.5</th>
-          <th>SR@.7</th>
-          <th>ΔIoU</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr class="section-head"><td colspan="8">Baseline</td></tr>
-        <tr>
-          <td>Detector only</td>
-          <td>0.490</td><td>0.748</td><td>0.544</td>
-          <td>0.593</td><td>0.504</td><td>0.389</td><td>—</td>
-        </tr>
-        <tr class="section-head"><td colspan="8">Refinement methods</td></tr>
-        <tr>
-          <td>Heuristic</td>
-          <td>0.414</td><td>0.661</td><td>0.442</td>
-          <td>0.557</td><td>0.506</td><td>0.359</td><td>−0.013</td>
-        </tr>
-        <tr>
-          <td>PPO (no motion prior)</td>
-          <td>0.452</td><td>0.745</td><td>0.498</td>
-          <td>0.555</td><td>0.501</td><td>0.377</td><td>−0.012</td>
-        </tr>
-        <tr class="highlight">
-          <td><strong>MARLNet λ=0.10</strong></td>
-          <td>0.437</td>
-          <td class="best">0.750</td>
-          <td>0.491</td>
-          <td>0.544</td>
-          <td class="best delta-pos">0.515 ↑</td>
-          <td class="best">0.383</td>
-          <td>−0.008</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+    <p>Please consider citing our paper once it is available:</p>
 
-  <!-- VisDrone table -->
-  <p style="font-weight:500; font-size:0.9rem; margin-top:1rem;">VisDrone 2019 val — 548 images</p>
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Method</th>
-          <th>mAP</th>
-          <th>AP@.5</th>
-          <th>AP@.75</th>
-          <th>AR</th>
-          <th>SR@.5</th>
-          <th>SR@.7</th>
-          <th>ΔIoU</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr class="section-head"><td colspan="8">Baseline</td></tr>
-        <tr>
-          <td>Detector only</td>
-          <td>0.189</td><td>0.337</td><td>0.187</td>
-          <td>0.280</td><td>0.669</td><td>0.439</td><td>—</td>
-        </tr>
-        <tr class="section-head"><td colspan="8">Refinement methods</td></tr>
-        <tr>
-          <td>Heuristic</td>
-          <td>0.140</td><td>0.257</td><td>0.134</td>
-          <td>0.266</td><td>0.671</td><td>0.418</td><td>−0.007</td>
-        </tr>
-        <tr>
-          <td>PPO (no motion prior)</td>
-          <td>0.177</td>
-          <td class="best">0.339</td>
-          <td class="best">0.172</td>
-          <td class="best">0.267</td>
-          <td class="best delta-pos">0.694 ↑</td>
-          <td class="best">0.423</td>
-          <td>−0.020</td>
-        </tr>
-        <tr class="highlight">
-          <td><strong>MARLNet λ=0.05</strong></td>
-          <td>0.167</td><td>0.333</td><td>0.156</td>
-          <td>0.255</td><td>0.666</td><td>0.414</td><td>−0.015</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-  <p style="font-size:0.8rem; color:rgba(15,15,15,0.45); margin-top:0.5rem;">
-    ↑ denotes improvement over detector baseline. Bold indicates best value per column among refinement methods.
-    SR@.5 = detection success rate at IoU ≥ 0.5.
-  </p>
-</section>
-
-<hr class="rule" />
-
-<!-- ── Code ─────────────────────────────────────────────────── -->
-<section id="code">
-  <h3>Code</h3>
-  <h2>Open-source release</h2>
-
-  <p>
-    The full training and evaluation codebase will be released shortly.
-    It includes the complete MARLNet implementation, reward variant ablations,
-    per-category evaluation scripts, and pretrained checkpoints for both datasets.
-  </p>
-
-  <div class="code-block">
-    <div class="code-block-text">
-      <strong>github.com / [your-username] / MARLNet</strong>
-      <p>PPO training · EfficientNet-B0 feature extraction · VOC &amp; VisDrone evaluation · Pretrained checkpoints</p>
-    </div>
-    <span class="coming-soon-pill">
-      <span class="pulse"></span>
-      Code available very soon
-    </span>
-  </div>
-
-  <p style="font-size:0.85rem; color:rgba(15,15,15,0.5);">
-    The repository will include setup instructions, training scripts, and
-    all evaluation utilities required to reproduce the results in the paper.
-    Star the repository to be notified on release.
-  </p>
-</section>
-
-<hr class="rule" />
-
-<!-- ── Citation ─────────────────────────────────────────────── -->
-<section id="cite">
-  <h3>Citation</h3>
-  <h2>If you find this work useful</h2>
-
-  <p>Please consider citing our paper once it is available:</p>
-
-  <pre class="cite-box">@article{marlnet2025,
+    <pre class="cite-box">@article{marlnet2025,
   title   = {Analyzing Motion Priors for Reinforcement
              Learning-Based Bounding Box Refinement},
   author  = {Author One and Author Two},
   journal = {Under Review},
   year    = {2025}
 }</pre>
-</section>
+  </section>
 
-<!-- ── Footer ───────────────────────────────────────────────── -->
-<footer>
-  MARLNet &nbsp;·&nbsp; 2025 &nbsp;·&nbsp;
-  Built for the research community
-</footer>
+  <!-- ── Footer ───────────────────────────────────────────────── -->
+  <footer>
+    MARLNet &nbsp;·&nbsp; 2025 &nbsp;·&nbsp;
+    Built for the research community
+  </footer>
 
 </body>
+
 </html>
